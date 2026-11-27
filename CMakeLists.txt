@@ -4,19 +4,16 @@ project(ClubMaster VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Statically link the MSVC runtime so the plugin needs no extra installs on Windows
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-# macOS: build for both Apple Silicon and Intel
 if(APPLE)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "" FORCE)
 endif()
 
 include(FetchContent)
-# Set -DJUCE_SOURCE_DIR=/path/to/JUCE to use a local copy instead of downloading
 if(JUCE_SOURCE_DIR)
     add_subdirectory(${JUCE_SOURCE_DIR} juce EXCLUDE_FROM_ALL)
 else()
@@ -42,11 +39,11 @@ juce_add_plugin(ClubMaster
 juce_generate_juce_header(ClubMaster)
 
 target_sources(ClubMaster PRIVATE
-    Source/PluginProcessor.cpp
-    Source/PluginProcessor.h
-    Source/PluginEditor.cpp
-    Source/PluginEditor.h
-    Source/MasterDSP.h)
+    PluginProcessor.cpp
+    PluginProcessor.h
+    PluginEditor.cpp
+    PluginEditor.h
+    MasterDSP.h)
 
 target_compile_definitions(ClubMaster PUBLIC
     JUCE_WEB_BROWSER=0
