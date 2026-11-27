@@ -1,0 +1,43 @@
+name: Build ClubMaster
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Collect VST3
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $vst = Get-ChildItem -Path build -Recurse -Directory -Filter "ClubMaster.vst3" | Select-Object -First 1
+          Copy-Item -Recurse $vst.FullName dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClubMaster-VST3-Windows
+          path: dist
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Collect VST3
+        run: |
+          mkdir dist
+          cp -R "$(find build -name 'ClubMaster.vst3' -type d | head -n 1)" dist/
+          cd dist && zip -r -y ClubMaster-VST3-macOS.zip ClubMaster.vst3 && rm -rf ClubMaster.vst3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClubMaster-VST3-macOS
+          path: dist
